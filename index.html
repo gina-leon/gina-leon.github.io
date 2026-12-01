@@ -377,7 +377,7 @@ var DIAS_ADELANTE = 30;
 var HORARIO = { usme:[6,19], fuera:[9,18] };
 // UBICACIÓN DE LA CASA: pon la dirección y/o el enlace de Google Maps (vacío = botón para pedirla por WhatsApp)
 var DIRECCION = "";   // Ej: "Usme, Bogotá · Barrio ..."
-var MAPS = "";        // Ej: "https://maps.app.goo.gl/xxxx"
+var MAPS = "https://maps.app.goo.gl/8QDVt3QPQU4TywKbA";        // Ej: "https://maps.app.goo.gl/xxxx"
 // dur en minutos. "est" = duración estimada por confirmar con Gina
 var SERVICIOS = [
   {g:"Uñas", n:"Esmaltado tradicional", p:15000, d:60},
@@ -566,9 +566,9 @@ $("lb").addEventListener("click",function(){$("lb").classList.remove("on")});
 /* ubicación */
 function ubicacion(){
   var d=DIRECCION.trim(),m=MAPS.trim();
-  $("dirTexto").textContent=d||"Escríbeme por WhatsApp y te envío la ubicación exacta de la casa.";
+  $("dirTexto").textContent=d||(m?"Toca «Cómo llegar» y te lleva a la casa en Google Maps.":"Escríbeme por WhatsApp y te envío la ubicación exacta de la casa.");
   $("dirCopiar").onclick=function(){
-    var t=d||"Escríbele a Gina por WhatsApp para pedir la ubicación";
+    var t=d||m||"Escríbele a Gina por WhatsApp para pedir la ubicación";
     try{navigator.clipboard.writeText(t);this.textContent="¡Copiada! ✓"}catch(e){this.textContent="Mantén presionado el texto"}
     var b=this;setTimeout(function(){b.textContent="Copiar dirección"},2000);
   };
