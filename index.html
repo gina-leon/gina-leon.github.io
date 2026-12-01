@@ -197,9 +197,9 @@ footer a{color:var(--fucsia);font-weight:700}
 .wa-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;width:58px;height:58px;border-radius:50%;background:#128c4a;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(18,140,74,.6),0 0 0 4px rgba(255,255,255,.7);transition:bottom .35s cubic-bezier(.2,.9,.3,1),transform .2s}
 .wa-fab:active{transform:scale(.92)}.wa-fab svg{width:30px;height:30px;fill:#fff}
 .barra.on ~ .wa-fab{bottom:calc(92px + env(safe-area-inset-bottom))}
-.escena{--L:min(160px,44vw);position:relative;width:min(520px,100%);height:min(300px,80vw);margin:0 auto 4px;transition:transform .2s ease-out}
+.escena{--L:min(150px,34vw);position:relative;width:min(520px,100%);height:min(250px,68vw);margin:0 auto 4px;transition:transform .2s ease-out}
 .escena .logo{position:absolute;left:50%;top:50%;width:var(--L);margin:0;transform:translate(-50%,-50%);z-index:1}
-.mano{position:absolute;top:calc(50% - var(--L)*.72);width:calc(var(--L)*1.9);z-index:2;pointer-events:none}
+.mano{position:absolute;top:calc(50% - var(--L)*.5);width:calc(var(--L)*1.25);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%);mask-image:linear-gradient(90deg,transparent 0,#000 24%);z-index:2;pointer-events:none}
 .mano img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 10px rgba(200,24,95,.22))}
 .mano img.d{position:absolute;left:0;top:0;filter:none;animation:dedo 3.6s ease-in-out infinite}
 .mano.izq{right:calc(50% + var(--L)/2 - 12px);transform-origin:0 55%;animation:entraI 1.4s cubic-bezier(.2,.8,.2,1) both,palma 5s ease-in-out 1.4s infinite}
