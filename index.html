@@ -44,7 +44,7 @@ h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",sans-serif;letter-spacing:-
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rosa),var(--fucsia-vivo));border-radius:0 4px 4px 0;transition:width .25s}
 
 /* ===== HERO con pelo en movimiento ===== */
-.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 16px 40px;overflow:hidden;isolation:isolate}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 16px 40px;overflow:hidden}
 #pelo{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .hero-in{position:relative;width:100%;max-width:760px}
 .logo{width:min(210px,56vw);height:auto;margin:0 auto 12px;display:block;border-radius:30px;box-shadow:0 18px 40px -18px rgba(200,24,95,.5),0 0 0 5px rgba(255,255,255,.6)}
@@ -191,6 +191,21 @@ footer a{color:var(--fucsia);font-weight:700}
 .rev.vis{opacity:1;transform:none}
 @media (min-width:700px){.hero{padding-top:40px}.card{padding:28px}.horas{grid-template-columns:repeat(4,1fr)}.bento{grid-template-columns:repeat(4,1fr)}.bt.foto{grid-column:span 2;grid-row:span 2}.bt.ancho{grid-column:span 2}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.rev{opacity:1;transform:none}}
+
+
+.escena{position:relative;width:min(460px,100%);height:min(290px,72vw);margin:0 auto 6px;transition:transform .2s ease-out}
+.escena .logo{position:absolute;left:50%;top:50%;width:min(200px,52vw);margin:0;transform:translate(-50%,-50%);z-index:1}
+.mano{position:absolute;top:50%;width:56%;z-index:2;pointer-events:none;transform-origin:0 55%}
+.mano img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 14px rgba(200,24,95,.28))}
+.mano.izq{left:-22%;margin-top:-24%;animation:entraI 1.4s cubic-bezier(.2,.8,.2,1) both,dedos 4.2s ease-in-out 1.4s infinite}
+.mano.der{right:-22%;margin-top:-24%;transform-origin:100% 55%;animation:entraD 1.4s cubic-bezier(.2,.8,.2,1) .15s both,dedosD 4.2s ease-in-out 1.55s infinite}
+.mano.der img{transform:scaleX(-1)}
+@keyframes entraI{from{opacity:0;translate:-60% 0}to{opacity:1;translate:0 0}}
+@keyframes entraD{from{opacity:0;translate:60% 0}to{opacity:1;translate:0 0}}
+@keyframes dedos{0%,100%{rotate:0deg}50%{rotate:3.5deg}}
+@keyframes dedosD{0%,100%{rotate:0deg}50%{rotate:-3.5deg}}
+@media (prefers-reduced-motion:reduce){.mano{animation:none!important}}
+#pelo{display:none!important}
 </style>
 </head>
 <body>
@@ -200,11 +215,14 @@ footer a{color:var(--fucsia);font-weight:700}
 <header class="hero" id="hero">
   <canvas id="pelo" aria-hidden="true"></canvas>
   <div class="hero-in">
-    <img class="logo" id="logo" src="img/logo/logo-nuevo.png" alt="Logo de Gina León" onerror="this.remove()">
+    <div class="escena" id="arco">
+      <div class="mano izq"><img src="img/mano-izq-t.png" alt="" aria-hidden="true"></div>
+      <div class="mano der"><img src="img/mano-izq-t.png" alt="" aria-hidden="true"></div>
+      <img class="logo" id="logo" src="img/logo/logo-nuevo.png" alt="Logo de Gina León" onerror="this.remove()">
+    </div>
     <span class="live"><i></i>Agenda abierta</span>
     <h1>Gina <em>León</em></h1>
     <p class="lema">Uñas y cabello con estilo. Reserva tu cita en un minuto.</p>
-    <div class="arco" id="arco"><img src="img/trabajo4.jpg" alt="Peinado hecho por Gina León"></div>
     <a class="btn" href="#reservar">Reservar mi cita</a>
     <span class="pista">Desliza<b>↓</b></span>
   </div>
