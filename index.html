@@ -261,6 +261,10 @@ footer a{color:var(--fucsia);font-weight:700}
 .p-dia{font:700 .95rem "DM Sans",sans-serif;color:var(--fucsia);margin:16px 0 6px;text-transform:none}.p-dia::first-letter{text-transform:uppercase}.panel .btn{width:100%;box-sizing:border-box}
 .p-res{background:#fff;border:1px solid var(--rosa-claro);border-radius:16px;padding:12px 14px;margin:8px 0;line-height:1.4}
 .p-res b{color:var(--vino)}
+.tl-row{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:4px 0;border-radius:12px;background:#fff;border:1px solid var(--rosa-claro)}
+.tl-row b{min-width:68px;color:var(--vino)}.tl-row span{flex:1;color:var(--gris)}
+.tl-row .x{border:0;background:var(--lila);color:var(--vino);font:700 .8rem "DM Sans",sans-serif;padding:7px 12px;border-radius:10px;cursor:pointer}
+.tl-b{background:var(--lila)}.tl-c{background:var(--rosa-claro)}.tl-r{border-left:5px solid var(--fucsia)}
 .p-res .x{margin-top:8px;border:0;background:var(--lila);color:var(--vino);font:700 .85rem "DM Sans",sans-serif;padding:8px 14px;border-radius:12px;cursor:pointer}
 .p-aviso{background:var(--fucsia-vivo);color:#fff;padding:10px 14px;border-radius:14px;margin:8px 0;font-weight:700}
 .p-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -916,15 +920,27 @@ function pintarRes(){
   $("pDiaTit").textContent=fechaTxt(pSel)+(window.BLOQ[pSel]?" · bloqueado":(!window.horarioDia(pSel,"usme")?" · día de descanso":""));
   $("pBloqDia").textContent=window.BLOQ[pSel]?"Quitar el bloqueo de este día":"Bloquear este día";
   var oids={};reservas.forEach(function(r){if(r.oid)oids[r.oid]=1});
-  $("pHoras").innerHTML=(window.OCUP||[]).filter(function(o){return o.fecha===pSel&&!oids[o.id]}).sort(function(a,b){return a.ini-b.ini}).map(function(o){return '<div class="p-res">🔒 Bloqueado: <b>'+hora(o.ini)+' – '+hora(o.fin)+'</b><br><button type="button" class="x" data-o="'+esc(o.id)+'">Quitar bloqueo</button></div>'}).join("");
-  if(!l.length){$("pLista").innerHTML="<p>No hay citas este día.</p>";return}
-  $("pLista").innerHTML=l.map(function(r){
-    return '<div class="p-res"><b>'+hora(r.ini)+' – '+hora(r.ini+r.min)+'</b> · '+esc(r.nombre)+'<br>'+esc(r.servicios)+(r.peinados?'<br>Peinado: '+esc(r.peinados):'')+'<br>'+esc(r.lugar)+(r.personas>1?' · '+esc(r.personas)+' personas':'')+'<br>Total: $'+Number(r.total).toLocaleString("es-CO")+(r.tel?'<br>Cel: '+esc(r.tel):'')+'<br><button type="button" class="x" data-id="'+esc(r.id)+'">Cancelar cita</button></div>';
-  }).join("");
+  $("pHoras").innerHTML="";
+  var hz=window.horarioDia(pSel,"usme")||[6,19],ocs=(window.OCUP||[]).filter(function(o){return o.fecha===pSel&&!oids[o.id]}),t="";
+  if(!l.length&&!ocs.length)t+="<p>Nadie ha reservado este día. Toca una hora para bloquearla.</p>";
+  for(var h=hz[0];h<hz[1];h++){
+    var i=h*60,f=i+60,rr=l.filter(function(r){return r.ini<f&&r.ini+r.min>i})[0],oo=ocs.filter(function(o){return o.ini<f&&o.fin>i})[0];
+    if(rr){
+      if(rr.ini>=i){t+='<div class="p-res tl-r"><b>'+hora(rr.ini)+' – '+hora(rr.ini+rr.min)+'</b> · '+esc(rr.nombre)+'<br>'+esc(rr.servicios)+(rr.peinados?'<br>Peinado: '+esc(rr.peinados):'')+'<br>'+esc(rr.lugar)+(rr.personas>1?' · '+esc(rr.personas)+' personas':'')+'<br>Total: $'+Number(rr.total).toLocaleString("es-CO")+(rr.tel?'<br>Cel: '+esc(rr.tel):'')+'<br><button type="button" class="x" data-id="'+esc(rr.id)+'">Cancelar cita</button></div>'}
+      else t+='<div class="tl-row tl-c"><b>'+hora(i)+'</b><span>↳ sigue con '+esc(rr.nombre)+'</span></div>';
+    }else if(oo){
+      t+='<div class="tl-row tl-b"><b>'+hora(i)+'</b><span>🔒 Bloqueada</span><button type="button" class="x" data-o="'+esc(oo.id)+'">Liberar</button></div>';
+    }else{
+      t+='<div class="tl-row"><b>'+hora(i)+'</b><span>Libre</span><button type="button" class="x" data-b="'+i+'">Bloquear</button></div>';
+    }
+  }
+  $("pLista").innerHTML=t;
 }
 function pintarCal2(){pintarCal()}
 $("pLista").addEventListener("click",function(e){
   var b=e.target.closest(".x");if(!b)return;
+  if(b.dataset.o){var w0=writeBatch(db);w0.delete(doc(db,"ocupadas",b.dataset.o));w0.commit();return}
+  if(b.dataset.b){var w1=writeBatch(db),m=Number(b.dataset.b);w1.set(doc(collection(db,"ocupadas")),{fecha:pSel,ini:m,fin:m+60});w1.commit().catch(function(){alert("No se pudo bloquear.")});return}
   var r=reservas.filter(function(x){return x.id===b.dataset.id})[0];if(!r)return;
   if(!confirm("¿Cancelar la cita de "+r.nombre+"? La hora queda libre otra vez."))return;
   var w=writeBatch(db);w.delete(doc(db,"reservas",r.id));if(r.oid)w.delete(doc(db,"ocupadas",r.oid));
