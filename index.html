@@ -40,8 +40,11 @@ h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",sans-serif;letter-spacing:-
 .hidden{display:none!important}
 .info-fila{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 16px;max-width:420px}
 .info-fila span,.info-fila a{background:var(--vidrio);border:1px solid var(--linea);border-radius:99px;padding:6px 12px;font-size:.8rem;font-weight:700;color:var(--vino);text-decoration:none}
-.estrella{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;border:2px solid var(--rosa)}
-.est-tag{grid-column:1/-1;font-size:.78rem;font-weight:800;color:var(--fucsia);letter-spacing:.04em;text-transform:uppercase}
+.estrella{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:center;border:2px solid var(--rosa);padding:12px}
+.est-foto{width:100%;aspect-ratio:1/1.1;object-fit:cover;border-radius:16px;display:block}
+.est-cuerpo{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.est-cuerpo .btn{margin-top:10px;padding:10px 22px}
+.est-tag{font-size:.78rem;font-weight:800;color:var(--fucsia);letter-spacing:.04em;text-transform:uppercase}
 .est-nom{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.2rem;color:var(--tinta)}
 .est-det{color:var(--gris);font-size:.9rem;margin-top:2px}
 .res-lista{display:grid;gap:12px;margin-top:12px}
@@ -261,12 +264,13 @@ footer a{color:var(--fucsia);font-weight:700}
 <main class="wrap">
 
   <section class="card rev estrella" id="estrella">
-    <span class="est-tag">✦ Servicio estrella</span>
+    <img class="est-foto" src="img/estrella-unas.jpg" alt="Uñas decoradas por Gina" loading="lazy" decoding="async">
     <div class="est-cuerpo">
+      <span class="est-tag">✦ Servicio estrella</span>
       <div class="est-nom" id="estNom"></div>
       <div class="est-det" id="estDet"></div>
+      <button type="button" class="btn" id="estBtn">Reservar</button>
     </div>
-    <button type="button" class="btn" id="estBtn">Reservar este</button>
   </section>
 
   <section class="card rev hidden" id="resenas">
