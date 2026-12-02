@@ -286,6 +286,18 @@ footer a{color:var(--fucsia);font-weight:700}
 .escarcha i.e{border-radius:0;background:none;color:#ff6aa8;text-shadow:0 0 6px #fff,0 0 3px #fff;font-style:normal;line-height:1}
 @keyframes cae{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:.9}85%{opacity:.8}100%{transform:translate3d(var(--dx),110vh,0) rotate(200deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.escarcha{display:none}}
+/* tema escarchado */
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;
+background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 70px 90px,#ff9ec4 98%,transparent),radial-gradient(2px 2px at 130px 40px,#fff 98%,transparent),radial-gradient(1.3px 1.3px at 160px 150px,#d9b8ff 98%,transparent),radial-gradient(1.6px 1.6px at 40px 160px,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 110px 120px,#ff9ec4 98%,transparent);
+background-size:190px 190px;animation:brillo 4s ease-in-out infinite alternate}
+@keyframes brillo{from{opacity:.25}to{opacity:.85}}
+.card{border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 30px rgba(200,24,95,.10),inset 0 1px 0 #fff,inset 0 0 22px rgba(255,255,255,.55)}
+.hero h1,.hero h1 em{background:linear-gradient(100deg,#4a1230 0%,#c8185f 35%,#ff8fb8 50%,#c8185f 65%,#4a1230 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:destello 6s linear infinite}
+@keyframes destello{from{background-position:120% 0}to{background-position:-120% 0}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:barrido 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes barrido{0%,55%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){html::before,.hero h1,.hero h1 em,.btn::after{animation:none}}
 .fp{margin-top:6px;font-size:.8rem}.fp a{color:var(--gris)}
 </style>
 </head>
