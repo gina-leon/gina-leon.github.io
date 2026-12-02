@@ -553,8 +553,8 @@ function pintarDias(){
   var n=new Date(mesVer.getFullYear(),mesVer.getMonth()+1,0).getDate();
   for(var d=1;d<=n;d++){
     var dt=new Date(mesVer.getFullYear(),mesVer.getMonth(),d),f=fechaISO(dt);
-    var off=dt<hoy||dt>tope;
-    h+='<button type="button" class="dia'+(f===fecha?' on':'')+(dt.getTime()===hoy.getTime()?' hoy':'')+'" data-f="'+f+'"'+(off?' disabled':'')+'><b>'+d+'</b></button>';
+    var dom=dt.getDay()===0,off=dt<hoy||dt>tope||dom;
+    h+='<button type="button" class="dia'+(f===fecha?' on':'')+(dt.getTime()===hoy.getTime()?' hoy':'')+'" data-f="'+f+'"'+(off?' disabled':'')+(dom?' title="Domingo: descanso"':'')+'><b>'+d+'</b></button>';
   }
   $("dias").innerHTML=h+'</div>';
 }
@@ -637,11 +637,10 @@ $("refs").innerHTML=REFS.map(function(r,i){return '<button type="button" class="
 $("refs").addEventListener("click",function(e){var b=e.target.closest(".ref");if(!b)return;var i=b.dataset.i;refSel[i]=!refSel[i];b.classList.toggle("on",!!refSel[i]);b.setAttribute("aria-pressed",!!refSel[i])});
 /* galería + visor */
 function galeria(){
-  if(!FOTOS.length)return;
-  $("galeria").classList.remove("hidden");
+  if(!FOTOS.length||!$("fotos"))return;
   $("fotos").innerHTML=FOTOS.map(function(u){return '<button type="button" data-u="'+u+'" aria-label="Ver foto"><img loading="lazy" decoding="async" src="'+u+'" alt="Trabajo de Gina Leon" loading="lazy"></button>'}).join("");
 }
-$("fotos").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;$("lbImg").src=b.dataset.u;$("lb").classList.add("on")});
+if($("fotos"))$("fotos").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;$("lbImg").src=b.dataset.u;$("lb").classList.add("on")});
 $("lb").addEventListener("click",function(){$("lb").classList.remove("on")});
 
 /* ubicación */
