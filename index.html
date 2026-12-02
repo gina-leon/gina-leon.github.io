@@ -481,12 +481,14 @@ $("dias").addEventListener("click",function(e){
   fecha=b.dataset.f;horaSel=null;
   Array.prototype.forEach.call($("dias").children,function(x){x.classList.toggle("on",x===b)});
   pintarHoras();actualizar();
+  setTimeout(function(){try{$("horas").scrollIntoView({behavior:"smooth",block:"center"})}catch(x){}},60);
 });
 
 function pintarHoras(){
   var t=totales(),box=$("horas");
   box.innerHTML="";
-  if(!t.min||!fecha){ $("avisoHoras").textContent=!t.min?"Elige primero un servicio y un día.":"Ahora elige un día."; return; }
+  if(!fecha){ $("avisoHoras").textContent="Toca un día y aquí salen las horas disponibles."; return; }
+  var sinServ=!t.min;if(sinServ)t.min=60;
   var hz=HORARIO[modo==="casa"?"usme":zona],apertura=hz[0]*60,cierre=hz[1]*60;
   var hoy=new Date(),esHoy=fecha===fechaISO(hoy),ahoraMin=hoy.getHours()*60+hoy.getMinutes()+60;
   var ocupado=rangoOcupado(fecha),hay=0;
@@ -498,7 +500,7 @@ function pintarHoras(){
     if(!libre)b.disabled=true;else hay++;
     box.appendChild(b);
   }
-  $("avisoHoras").textContent=hay?("Tu cita durará cerca de "+dur(t.min)+". Gina te confirma por WhatsApp."):"Ese día no alcanza el tiempo para tus servicios. Prueba otro día o menos servicios.";
+  $("avisoHoras").textContent=hay?(sinServ?"Horas libres de "+textoFecha(fecha)+". Elige también tus servicios arriba para terminar.":"Tu cita durará cerca de "+dur(t.min)+". Gina te confirma por WhatsApp."):"Ese día no alcanza el tiempo para tus servicios. Prueba otro día o menos servicios.";
 }
 $("horas").addEventListener("click",function(e){
   var b=e.target.closest(".hora");if(!b||b.disabled)return;
