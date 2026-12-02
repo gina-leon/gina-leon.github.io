@@ -232,6 +232,7 @@ footer a{color:var(--fucsia);font-weight:700}
 .wa-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;width:58px;height:58px;border-radius:50%;background:#128c4a;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(18,140,74,.6),0 0 0 4px rgba(255,255,255,.7);transition:bottom .35s cubic-bezier(.2,.9,.3,1),transform .2s}
 .wa-fab:active{transform:scale(.92)}.wa-fab svg{width:30px;height:30px;fill:#fff}
 .barra.on ~ .wa-fab{bottom:calc(92px + env(safe-area-inset-bottom))}
+@supports (-webkit-touch-callout:none){@media not all and (display-mode:standalone){.barra{bottom:64px}.barra.on ~ .wa-fab{bottom:calc(156px + env(safe-area-inset-bottom))}}}
 .escena{--L:min(230px,56vw);position:relative;width:min(560px,100%);height:min(290px,76vw);margin:0 auto 4px;transition:transform .2s ease-out}
 .escena .logo{position:absolute;left:50%;top:50%;width:var(--L);margin:0;border-radius:calc(var(--L)*.16);box-shadow:0 24px 50px -16px rgba(200,24,95,.6),0 0 0 6px rgba(255,255,255,.75);transform:translate(-50%,-50%);z-index:1}
 .mano{position:absolute;top:calc(50% - var(--L)*.5);width:calc(var(--L)*.95);z-index:2;pointer-events:none}
