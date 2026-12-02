@@ -131,6 +131,19 @@ input:focus{border-color:var(--fucsia-vivo);box-shadow:0 0 0 4px rgba(224,48,122
 .pers b{min-width:110px;text-align:center}
 .dias{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
 .dias::-webkit-scrollbar{display:none}
+.dias{display:block;overflow:visible;padding:4px 0 10px}
+.cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-top b{font:800 1.05rem "Bricolage Grotesque",sans-serif;text-transform:capitalize;color:var(--vino)}
+.cal-nav{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--linea);background:rgba(255,255,255,.85);font-size:1.3rem;color:var(--fucsia);cursor:pointer}
+.cal-nav[disabled]{opacity:.3;cursor:default}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-w{text-align:center;font-size:.72rem;font-weight:700;color:var(--gris);padding-bottom:2px}
+.cal-grid .dia{width:auto;aspect-ratio:1;padding:0;border-radius:14px;justify-content:center}
+.cal-grid .dia b{font-size:1rem}
+.cal-grid .dia.hoy{border-color:var(--fucsia)}
+.cal-grid .dia[disabled]{opacity:.28;cursor:default}
+.cal-grid .dia.on{transform:none}
+
 .dia{flex:none;scroll-snap-align:start;width:64px;border:1.5px solid var(--linea);background:rgba(255,255,255,.85);border-radius:18px;padding:10px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:"DM Sans",sans-serif;color:var(--vino);transition:all .2s}
 .dia span,.dia i{font-size:.72rem;font-style:normal;text-transform:capitalize;color:var(--gris)}
 .dia b{font:800 1.4rem "Bricolage Grotesque",sans-serif}
@@ -198,12 +211,12 @@ footer a{color:var(--fucsia);font-weight:700}
 .wa-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;width:58px;height:58px;border-radius:50%;background:#128c4a;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(18,140,74,.6),0 0 0 4px rgba(255,255,255,.7);transition:bottom .35s cubic-bezier(.2,.9,.3,1),transform .2s}
 .wa-fab:active{transform:scale(.92)}.wa-fab svg{width:30px;height:30px;fill:#fff}
 .barra.on ~ .wa-fab{bottom:calc(92px + env(safe-area-inset-bottom))}
-.escena{--L:min(150px,34vw);position:relative;width:min(520px,100%);height:min(250px,68vw);margin:0 auto 4px;transition:transform .2s ease-out}
-.escena .logo{position:absolute;left:50%;top:50%;width:var(--L);margin:0;transform:translate(-50%,-50%);z-index:1}
-.mano{position:absolute;top:calc(50% - var(--L)*.5);width:calc(var(--L)*1.25);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%);mask-image:linear-gradient(90deg,transparent 0,#000 24%);z-index:2;pointer-events:none}
+.escena{--L:min(230px,56vw);position:relative;width:min(560px,100%);height:min(290px,76vw);margin:0 auto 4px;transition:transform .2s ease-out}
+.escena .logo{position:absolute;left:50%;top:50%;width:var(--L);margin:0;border-radius:calc(var(--L)*.16);box-shadow:0 24px 50px -16px rgba(200,24,95,.6),0 0 0 6px rgba(255,255,255,.75),0 0 60px 8px rgba(255,143,184,.45);transform:translate(-50%,-50%);z-index:1}
+.mano{position:absolute;top:calc(50% - var(--L)*.5);width:calc(var(--L)*.95);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%);mask-image:linear-gradient(90deg,transparent 0,#000 24%);z-index:2;pointer-events:none}
 .mano img{display:block;width:100%;height:auto;transform-origin:0 62%;animation:mueve 4.8s ease-in-out 1.6s infinite;filter:drop-shadow(0 10px 10px rgba(200,24,95,.22))}
-.mano.izq{right:calc(50% + var(--L)/2 - 12px);transform-origin:0 55%;animation:entraI 1.4s cubic-bezier(.2,.8,.2,1) both}
-.mano.der{left:calc(50% + var(--L)/2 - 12px);transform:scaleX(-1);transform-origin:50% 55%;animation:entraD 1.4s cubic-bezier(.2,.8,.2,1) .15s both}
+.mano.izq{right:calc(50% + var(--L)/2 - var(--L)*.14);transform-origin:0 55%;animation:entraI 1.4s cubic-bezier(.2,.8,.2,1) both}
+.mano.der{left:calc(50% + var(--L)/2 - var(--L)*.14);transform:scaleX(-1);transform-origin:50% 55%;animation:entraD 1.4s cubic-bezier(.2,.8,.2,1) .15s both}
 @keyframes mueve{0%,100%{rotate:0deg;translate:0 0}30%{rotate:3.2deg;translate:3px -2px}60%{rotate:-1.6deg;translate:-2px 2px}}
 @keyframes entraI{from{opacity:0;translate:-60% 0}to{opacity:1;translate:0 0}}
 @keyframes entraD{from{opacity:0;translate:60% 0}to{opacity:1;translate:0 0}}
@@ -280,7 +293,7 @@ footer a{color:var(--fucsia);font-weight:700}
     <div class="dias" id="dias"></div>
     <label>Hora disponible</label>
     <div class="horas" id="horas"></div>
-    <div class="aviso" id="avisoHoras">Elige primero un servicio y un día.</div>
+    <div class="aviso" id="avisoHoras">Toca un día y aquí salen las horas disponibles.</div>
   </section>
 
   <section id="datos" class="card rev">
@@ -294,11 +307,11 @@ footer a{color:var(--fucsia);font-weight:700}
       <div class="fila"><span>Tiempo aproximado</span><span id="rDur">—</span></div>
       <div class="fila"><span>Cita</span><span id="rCita">—</span></div>
       <div class="fila tot"><span>Total</span><span id="rTot">$0</span></div>
-      <div class="fila abono"><span>Abono para separar</span><span>$20.000</span></div>
+      <div class="fila abono"><span>Abono para separar</span><span>$10.000</span></div>
     </div>
     <p style="text-align:center;margin:20px 0 6px"><button class="btn" id="enviar" disabled>Reservar por WhatsApp</button></p>
     <div class="loc-chips" style="justify-content:center"><span>💬 Gina te confirma por WhatsApp</span><span>💳 Efectivo, Nequi, DaviPlata, Llave</span><span>📍 Usme y domicilios</span></div>
-    <p class="aviso" style="margin-top:14px">Para separar tu cita se pide un abono de $20.000. Si cancelas o no llegas, el abono no se devuelve.</p>
+    <p class="aviso" style="margin-top:14px">Para separar tu cita se pide un abono de $10.000. Si cancelas o no llegas, el abono no se devuelve.</p>
     <p class="sub" style="text-align:center" id="ayuda">Se abrirá WhatsApp con tu reserva lista para enviar a Gina.</p>
   </section>
 
@@ -337,7 +350,7 @@ footer a{color:var(--fucsia);font-weight:700}
     <h2>Para tener en cuenta</h2>
     <ul class="reglas" style="margin-top:8px">
       <li>Atiendo una persona a la vez. Si van varias, dime cuántas son al reservar.</li>
-      <li>El abono de $20.000 separa tu cita.</li>
+      <li>El abono de $10.000 separa tu cita.</li>
       <li>Si cancelas o no llegas, no hay devolución del abono.</li>
       <li>Los precios de tinte, peinado y keratina son desde; te confirmo el valor final según tu cabello.</li>
     </ul>
@@ -355,7 +368,7 @@ footer a{color:var(--fucsia);font-weight:700}
 <script>
 /* ===== DATOS EDITABLES ===== */
 var WHATSAPP = "573045286850";
-var ABONO = 20000;
+var ABONO = 10000;
 var FOTOS = ["img/trabajo1.jpg","img/trabajo2.jpg","img/trabajo3.jpg","img/trabajo4.jpg","img/trabajo5.jpg"]; // vacío = se oculta la galería
 var DIAS_ADELANTE = 30;
 var HORARIO = { usme:[6,19], fuera:[9,18] };
@@ -462,24 +475,33 @@ function setPers(n){personas=Math.max(1,Math.min(5,n));$("nper").textContent=per
 $("menos").addEventListener("click",function(){setPers(personas-1)});
 $("mas").addEventListener("click",function(){setPers(personas+1)});
 
-/* días como tarjetas deslizables */
+/* calendario mensual */
+var mesVer=null;
 function pintarDias(){
-  var hoy=new Date(),html="";
-  var tope=masFechas?DIAS_ADELANTE:6;
-  for(var i=0;i<=tope;i++){
-    var d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i);
-    var f=fechaISO(d);
-    html+='<button type="button" class="dia'+(f===fecha?' on':'')+'" data-f="'+f+'"><span>'+(i===0?"Hoy":d.toLocaleDateString("es-CO",{weekday:"short"}).replace(".",""))+'</span><b>'+d.getDate()+'</b><i>'+d.toLocaleDateString("es-CO",{month:"short"}).replace(".","")+'</i></button>';
+  var hoy=new Date();hoy=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+  if(!mesVer)mesVer=new Date(hoy.getFullYear(),hoy.getMonth(),1);
+  var tope=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+DIAS_ADELANTE);
+  var nom=mesVer.toLocaleDateString("es-CO",{month:"long",year:"numeric"});
+  var antes=new Date(mesVer.getFullYear(),mesVer.getMonth(),0)<hoy?false:true;
+  var sig=new Date(mesVer.getFullYear(),mesVer.getMonth()+1,1)<=tope;
+  var h='<div class="cal-top"><button type="button" class="cal-nav" data-nav="-1" aria-label="Mes anterior"'+(antes?'':' disabled')+'>‹</button><b>'+nom+'</b><button type="button" class="cal-nav" data-nav="1" aria-label="Mes siguiente"'+(sig?'':' disabled')+'>›</button></div><div class="cal-grid">';
+  ["L","M","M","J","V","S","D"].forEach(function(x){h+='<span class="cal-w">'+x+'</span>'});
+  var pri=(mesVer.getDay()+6)%7;
+  for(var k=0;k<pri;k++)h+='<span></span>';
+  var n=new Date(mesVer.getFullYear(),mesVer.getMonth()+1,0).getDate();
+  for(var d=1;d<=n;d++){
+    var dt=new Date(mesVer.getFullYear(),mesVer.getMonth(),d),f=fechaISO(dt);
+    var off=dt<hoy||dt>tope;
+    h+='<button type="button" class="dia'+(f===fecha?' on':'')+(dt.getTime()===hoy.getTime()?' hoy':'')+'" data-f="'+f+'"'+(off?' disabled':'')+'><b>'+d+'</b></button>';
   }
-  if(!masFechas)html+='<button type="button" class="dia" id="masF"><span>Más</span><b>+</b><i>fechas</i></button>';
-  $("dias").innerHTML=html;
+  $("dias").innerHTML=h+'</div>';
 }
-var masFechas=false;
 $("dias").addEventListener("click",function(e){
-  if(e.target.closest("#masF")){masFechas=true;pintarDias();return}
-  var b=e.target.closest(".dia");if(!b)return;
+  var nv=e.target.closest(".cal-nav");
+  if(nv&&!nv.disabled){mesVer=new Date(mesVer.getFullYear(),mesVer.getMonth()+Number(nv.dataset.nav),1);pintarDias();return}
+  var b=e.target.closest(".dia");if(!b||b.disabled)return;
   fecha=b.dataset.f;horaSel=null;
-  Array.prototype.forEach.call($("dias").children,function(x){x.classList.toggle("on",x===b)});
+  pintarDias();
   pintarHoras();actualizar();
   setTimeout(function(){try{$("horas").scrollIntoView({behavior:"smooth",block:"center"})}catch(x){}},60);
 });
