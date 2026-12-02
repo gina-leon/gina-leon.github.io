@@ -243,7 +243,30 @@ footer a{color:var(--fucsia);font-weight:700}
 @keyframes entraD{from{opacity:0;translate:60% 0}to{opacity:1;translate:0 0}}
 @keyframes palma{0%,100%{rotate:0deg;translate:0 0}50%{rotate:1.5deg;translate:4px -3px}}
 @keyframes palmaD{0%,100%{rotate:0deg;translate:0 0}50%{rotate:-1.5deg;translate:-4px -3px}}
-@media (prefers-reduced-motion:reduce){.mano,</style>
+@media (prefers-reduced-motion:reduce){.mano{animation:none!important}}
+/* ===== confirmación y panel de Gina ===== */
+.ov{position:fixed;inset:0;z-index:200;background:rgba(74,18,48,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.ov-box{background:var(--crema);border-radius:24px;padding:24px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(74,18,48,.35);color:var(--tinta)}
+.ov-box h2{font:800 1.5rem "Bricolage Grotesque",sans-serif;color:var(--fucsia);margin:0 0 8px}
+.ov-box p{margin:6px 0;line-height:1.45}
+.ov-box .btn{width:100%;margin-top:12px}
+.btn-2{background:#fff!important;color:var(--fucsia)!important;border:2px solid var(--rosa)!important}
+.panel{position:fixed;inset:0;z-index:300;background:var(--crema);overflow:auto;padding:16px 16px 60px;color:var(--tinta)}
+.panel-in{max-width:620px;margin:0 auto}
+.panel h1{font:800 1.7rem "Bricolage Grotesque",sans-serif;color:var(--fucsia);margin:6px 0 12px}
+.panel h3{font:700 1.05rem "Bricolage Grotesque",sans-serif;margin:18px 0 8px;color:var(--vino)}
+.panel input{width:100%;font:1rem "DM Sans",sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--rosa-claro);background:#fff;margin:6px 0;box-sizing:border-box}
+.panel .btn{margin-top:8px}
+.p-dia{font:700 .95rem "DM Sans",sans-serif;color:var(--fucsia);margin:16px 0 6px;text-transform:capitalize}
+.p-res{background:#fff;border:1px solid var(--rosa-claro);border-radius:16px;padding:12px 14px;margin:8px 0;line-height:1.4}
+.p-res b{color:var(--vino)}
+.p-res .x{margin-top:8px;border:0;background:var(--lila);color:var(--vino);font:700 .85rem "DM Sans",sans-serif;padding:8px 14px;border-radius:12px;cursor:pointer}
+.p-aviso{background:var(--fucsia-vivo);color:#fff;padding:10px 14px;border-radius:14px;margin:8px 0;font-weight:700}
+.p-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.p-top button{border:0;background:var(--lila);color:var(--vino);font:700 .85rem "DM Sans",sans-serif;padding:8px 14px;border-radius:12px;cursor:pointer}
+.p-err{color:#b00020;font-weight:700;min-height:1.2em}
+.fp{margin-top:6px;font-size:.8rem}.fp a{color:var(--gris)}
+</style>
 </head>
 <body>
 <div class="prog"><i id="prog"></i></div>
@@ -395,7 +418,38 @@ footer a{color:var(--fucsia);font-weight:700}
 
 <footer>
   <p>Escríbeme: <a id="wa" href="#">WhatsApp 304 528 6850</a><br><a href="https://www.instagram.com/ginaleon100698" target="_blank" rel="noopener">Instagram @ginaleon100698</a></p>
+  <p class="fp"><a href="#gina">Panel de Gina</a></p>
 </footer>
+
+
+<div class="ov hidden" id="listo"><div class="ov-box" role="dialog" aria-modal="true">
+  <h2 id="lsTit">¡Cita reservada! 💖</h2>
+  <p id="lsTxt"></p>
+  <p><small>El abono de $10.000 asegura tu hora y no se devuelve si cancelas o no llegas. Gina te dice cómo pagarlo.</small></p>
+  <a class="btn" id="lsWa" href="#" target="_blank" rel="noopener">Avisar a Gina por WhatsApp (opcional)</a>
+  <button type="button" class="btn btn-2" id="lsCerrar">Cerrar</button>
+</div></div>
+
+<div class="panel hidden" id="panel"><div class="panel-in">
+  <div class="p-top"><h1>Panel de Gina</h1><button type="button" id="pCerrar">Salir a la página</button></div>
+  <div id="pLogin">
+    <p>Entra con tu correo y tu clave.</p>
+    <input id="pMail" type="email" autocomplete="username" placeholder="Correo">
+    <input id="pClave" type="password" autocomplete="current-password" placeholder="Clave">
+    <div class="p-err" id="pErr"></div>
+    <button type="button" class="btn" id="pEntrar">Entrar</button>
+  </div>
+  <div id="pApp" class="hidden">
+    <div id="pAviso"></div>
+    <div class="p-top"><h3 style="margin:0">Próximas citas</h3><button type="button" id="pSalir">Cerrar sesión</button></div>
+    <div id="pLista"></div>
+    <h3>Bloquear un día (no atiendo)</h3>
+    <input id="pFecha" type="date">
+    <button type="button" class="btn" id="pBloq">Bloquear ese día</button>
+    <div id="pBloqs"></div>
+    <button type="button" class="btn btn-2" id="pNotif">Activar avisos de nuevas citas</button>
+  </div>
+</div></div>
 
 <div class="barra" id="barra"><div class="barra-in"><div><b id="bTot">$0</b><small id="bInfo">0 servicios</small></div><a class="btn" href="#cuando" id="bBtn">Continuar →</a></div></div>
 <a class="wa-fab" id="waFab" href="#" target="_blank" rel="noopener" aria-label="Escribir a Gina por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.300 14.100c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.200-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500.2.600.8 2 .9 2.200.1.100.1.300 0 .5l-.3.500-.4.400c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.100.5.100.6-.1l.9-1.100c.2-.3.400-.2.600-.1l2 1c.3.100.5.200.5.300.1.200.1.700-.1 1.300z"/></svg></a>
@@ -518,7 +572,12 @@ function totales(){
   Object.keys(sel).forEach(function(i){var s=SERVICIOS[i];t+=s.p;m+=s.d;nombres.push(s.n);if(s.desde)desde=true});
   return {total:t*personas,min:m*personas,nombres:nombres,desde:desde,personas:personas};
 }
-function rangoOcupado(f){return leerReservas().filter(function(r){return r.fecha===f}).map(function(r){return [r.ini,r.ini+r.min]})}
+window.OCUP=[];window.BLOQ={};
+function refrescar(){pintarDias();pintarHoras();actualizar()}
+function rangoOcupado(f){
+  var a=leerReservas().filter(function(r){return r.fecha===f}).map(function(r){return [r.ini,r.ini+r.min]});
+  return a.concat(window.OCUP.filter(function(o){return o.fecha===f}).map(function(o){return [o.ini,o.fin]}));
+}
 
 /* lugar: casa de Gina o domicilio */
 $("modo").addEventListener("click",function(e){
@@ -553,7 +612,7 @@ function pintarDias(){
   var n=new Date(mesVer.getFullYear(),mesVer.getMonth()+1,0).getDate();
   for(var d=1;d<=n;d++){
     var dt=new Date(mesVer.getFullYear(),mesVer.getMonth(),d),f=fechaISO(dt);
-    var dom=dt.getDay()===0,off=dt<hoy||dt>tope||dom;
+    var dom=dt.getDay()===0,off=dt<hoy||dt>tope||dom||!!window.BLOQ[f];
     h+='<button type="button" class="dia'+(f===fecha?' on':'')+(dt.getTime()===hoy.getTime()?' hoy':'')+'" data-f="'+f+'"'+(off?' disabled':'')+(dom?' title="Domingo: descanso"':'')+'><b>'+d+'</b></button>';
   }
   $("dias").innerHTML=h+'</div>';
@@ -627,10 +686,27 @@ $("enviar").addEventListener("click",function(){
     "Nombre: "+$("nombre").value.trim()+"\n"+
     ($("tel").value.trim()?"Otro número: "+$("tel").value.trim()+"\n":"")+"\n"+
     "Entiendo que el abono es de "+moneda(ABONO)+" y no se devuelve si cancelo o no llego.";
-  guardarReserva({fecha:fecha,ini:horaSel,min:t.min,nombre:$("nombre").value.trim()});
-  window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
-  horaSel=null;pintarHoras();actualizar();
+  var peis=REFS.filter(function(r,i){return refSel[i]}).map(function(r){return r.n}).join(", ");
+  var datos={fecha:fecha,ini:horaSel,min:t.min,nombre:$("nombre").value.trim(),tel:$("tel").value.trim(),servicios:t.nombres.join(", "),peinados:peis,personas:t.personas,lugar:lugar,total:t.total};
+  var btn=$("enviar"),txt0=btn.textContent;btn.disabled=true;btn.textContent="Reservando…";
+  var listo=function(guardada){
+    guardarReserva({fecha:datos.fecha,ini:datos.ini,min:datos.min,nombre:datos.nombre});
+    $("lsTit").textContent=guardada?"¡Cita reservada! 💖":"Casi listo 💕";
+    $("lsTxt").textContent=guardada?(textoFecha(datos.fecha)+", "+textoHora(datos.ini)+". Tu hora ya quedó apartada y Gina la ve en su agenda."):"No pudimos guardar la cita automáticamente. Envíale el mensaje a Gina por WhatsApp para confirmarla.";
+    $("lsWa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
+    $("lsWa").textContent=guardada?"Avisar a Gina por WhatsApp (opcional)":"Enviar la reserva por WhatsApp";
+    $("listo").classList.remove("hidden");
+    horaSel=null;btn.textContent=txt0;refrescar();
+  };
+  if(window.NUBE&&NUBE.ok){
+    NUBE.guardar(datos).then(function(){listo(true)}).catch(function(e){
+      btn.textContent=txt0;
+      if(e&&e.message==="ocupado"){alert("Esa hora acaba de ser tomada por otra persona. Elige otra hora, por favor.");horaSel=null;refrescar()}
+      else listo(false);
+    });
+  }else listo(false);
 });
+$("lsCerrar").addEventListener("click",function(){$("listo").classList.add("hidden")});
 
 /* referencias de peinados */
 $("refs").innerHTML=REFS.map(function(r,i){return '<button type="button" class="ref" data-i="'+i+'" aria-pressed="false"><img loading="lazy" decoding="async" src="'+r.u+'" alt="'+r.n+'"><span>'+r.n+'</span></button>'}).join("");
@@ -680,6 +756,102 @@ document.addEventListener("pointermove",function(e){var t=e.target.closest&&e.ta
   galeria();ubicacion();pintarChips();pintarServicios();pintarDias();actualizar();
   if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){})}
 })();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,writeBatch,getDocs,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+var app=initializeApp({apiKey:"AIzaSyBIK3x2vQ8mJCLPeDzvU9JKXAEi8KbwZ1c",authDomain:"gina-leon.firebaseapp.com",projectId:"gina-leon",storageBucket:"gina-leon.firebasestorage.app",messagingSenderId:"341966175230",appId:"1:341966175230:web:95730d5cd5edb59ae8deaf"});
+var db=getFirestore(app),auth=getAuth(app);
+var $=function(id){return document.getElementById(id)};
+var hoyISO=function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+var esc=function(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML};
+var hora=function(m){var h=Math.floor(m/60),mm=m%60;return ((h+11)%12+1)+":"+String(mm).padStart(2,"0")+" "+(h<12?"am":"pm")};
+var fechaTxt=function(f){return new Date(f+"T12:00:00").toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"})};
+
+/* ---- disponibilidad para todas las clientas ---- */
+window.NUBE={ok:true,guardar:function(d){
+  return getDocs(query(collection(db,"ocupadas"),where("fecha","==",d.fecha))).then(function(snap){
+    var choca=false;snap.forEach(function(x){var o=x.data();if(d.ini<o.fin&&d.ini+d.min>o.ini)choca=true});
+    if(choca)throw new Error("ocupado");
+    var oref=doc(collection(db,"ocupadas")),rref=doc(collection(db,"reservas"));
+    var b=writeBatch(db);
+    b.set(oref,{fecha:d.fecha,ini:d.ini,fin:d.ini+d.min});
+    b.set(rref,{nombre:d.nombre,tel:d.tel||"",servicios:d.servicios,peinados:d.peinados||"",personas:d.personas,lugar:d.lugar,total:d.total,fecha:d.fecha,ini:d.ini,min:d.min,oid:oref.id,creado:Date.now()});
+    return b.commit();
+  });
+}};
+onSnapshot(query(collection(db,"ocupadas"),where("fecha",">=",hoyISO())),function(s){
+  window.OCUP=s.docs.map(function(x){return x.data()});
+  if(window.refrescar)window.refrescar();
+},function(){});
+onSnapshot(collection(db,"bloqueos"),function(s){
+  var o={};s.forEach(function(x){o[x.id]=true});window.BLOQ=o;
+  if(window.refrescar)window.refrescar();
+  pintarBloqs();
+},function(){});
+
+/* ---- panel de Gina ---- */
+var unsubRes=null,primera=true,reservas=[];
+function abrirPanel(){$("panel").classList.remove("hidden");document.body.style.overflow="hidden"}
+function cerrarPanel(){$("panel").classList.add("hidden");document.body.style.overflow="";if(location.hash==="#gina")history.replaceState(null,"",location.pathname+location.search)}
+function revisarHash(){if(location.hash==="#gina")abrirPanel()}
+window.addEventListener("hashchange",revisarHash);revisarHash();
+$("pCerrar").onclick=cerrarPanel;
+$("pEntrar").onclick=function(){
+  $("pErr").textContent="";
+  signInWithEmailAndPassword(auth,$("pMail").value.trim(),$("pClave").value).catch(function(){$("pErr").textContent="Correo o clave incorrectos."});
+};
+$("pSalir").onclick=function(){signOut(auth)};
+onAuthStateChanged(auth,function(u){
+  $("pLogin").classList.toggle("hidden",!!u);$("pApp").classList.toggle("hidden",!u);
+  if(unsubRes){unsubRes();unsubRes=null}
+  if(u){
+    primera=true;
+    unsubRes=onSnapshot(collection(db,"reservas"),function(s){
+      reservas=s.docs.map(function(x){var r=x.data();r.id=x.id;return r});
+      if(!primera){s.docChanges().forEach(function(c){if(c.type==="added")avisar(c.doc.data())})}
+      primera=false;pintarRes();
+    },function(){});
+  }
+});
+function avisar(r){
+  $("pAviso").innerHTML='<div class="p-aviso">Nueva cita: '+esc(r.nombre)+' · '+esc(fechaTxt(r.fecha))+' · '+hora(r.ini)+'</div>';
+  try{var c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(function(){o.stop()},250)}catch(e){}
+  try{if(window.Notification&&Notification.permission==="granted")new Notification("Nueva cita: "+r.nombre,{body:fechaTxt(r.fecha)+" "+hora(r.ini)})}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
+}
+$("pNotif").onclick=function(){try{Notification.requestPermission().then(function(p){$("pNotif").textContent=p==="granted"?"Avisos activados ✓":"Avisos no permitidos"})}catch(e){$("pNotif").textContent="Este celular no permite avisos"}};
+function pintarRes(){
+  var hoy=hoyISO(),l=reservas.filter(function(r){return r.fecha>=hoy}).sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.ini-b.ini});
+  if(!l.length){$("pLista").innerHTML="<p>Todavía no hay citas próximas.</p>";return}
+  var h="",dia="";
+  l.forEach(function(r){
+    if(r.fecha!==dia){dia=r.fecha;h+='<div class="p-dia">'+esc(fechaTxt(r.fecha))+'</div>'}
+    h+='<div class="p-res"><b>'+hora(r.ini)+' – '+hora(r.ini+r.min)+'</b> · '+esc(r.nombre)+'<br>'+esc(r.servicios)+(r.peinados?'<br>Peinado: '+esc(r.peinados):'')+'<br>'+esc(r.lugar)+(r.personas>1?' · '+esc(r.personas)+' personas':'')+'<br>Total: $'+Number(r.total).toLocaleString("es-CO")+(r.tel?'<br>Cel: '+esc(r.tel):'')+'<br><button type="button" class="x" data-id="'+esc(r.id)+'">Cancelar cita</button></div>';
+  });
+  $("pLista").innerHTML=h;
+}
+$("pLista").addEventListener("click",function(e){
+  var b=e.target.closest(".x");if(!b)return;
+  var r=reservas.filter(function(x){return x.id===b.dataset.id})[0];if(!r)return;
+  if(!confirm("¿Cancelar la cita de "+r.nombre+"? La hora queda libre otra vez."))return;
+  var w=writeBatch(db);w.delete(doc(db,"reservas",r.id));if(r.oid)w.delete(doc(db,"ocupadas",r.oid));
+  w.commit().catch(function(){alert("No se pudo cancelar. Intenta otra vez.")});
+});
+function pintarBloqs(){
+  var l=Object.keys(window.BLOQ||{}).filter(function(f){return f>=hoyISO()}).sort();
+  $("pBloqs").innerHTML=l.map(function(f){return '<div class="p-res">'+esc(fechaTxt(f))+' <button type="button" class="x" data-f="'+esc(f)+'">Quitar bloqueo</button></div>'}).join("");
+}
+$("pBloq").onclick=function(){
+  var f=$("pFecha").value;if(!f)return;
+  var w=writeBatch(db);w.set(doc(db,"bloqueos",f),{fecha:f});w.commit().then(function(){$("pFecha").value=""}).catch(function(){alert("No se pudo bloquear.")});
+};
+$("pBloqs").addEventListener("click",function(e){
+  var b=e.target.closest(".x");if(!b)return;
+  var w=writeBatch(db);w.delete(doc(db,"bloqueos",b.dataset.f));w.commit();
+});
 </script>
 </body>
 </html>
