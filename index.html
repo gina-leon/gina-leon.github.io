@@ -462,6 +462,9 @@ footer a{color:var(--fucsia);font-weight:700}
     <div class="pcal" id="pCal"></div>
     <div class="p-dia" id="pDiaTit"></div>
     <div id="pLista"></div>
+    <div id="pHoras"></div>
+    <div class="p-hor" style="grid-template-columns:1fr 1fr"><select id="hDesde"></select><select id="hHasta"></select></div>
+    <button type="button" class="btn btn-2" id="pBloqHoras">Bloquear estas horas (ocupada)</button>
     <button type="button" class="btn btn-2" id="pBloqDia">Bloquear este día</button>
     <h3>Mi horario de la semana</h3>
     <p style="margin:0 0 6px">Elige qué días atiendes y de qué hora a qué hora. Las clientas solo ven esas horas.</p>
@@ -483,7 +486,7 @@ var ABONO = 10000;
 var FOTOS = [];
 var REFS = [{n:"Ondas con corona",u:"img/trabajo3.jpg"},{n:"Recogido con broche",u:"img/trabajo4.jpg"},{n:"Medio recogido con moño",u:"img/trabajo5.jpg"}];
 var refSel = {}; // vacío = se oculta la galería
-var DIAS_ADELANTE = 30;
+var DIAS_ADELANTE = 15;
 var HORARIO = { usme:[6,19], fuera:[9,18] };
 window.CFG=null;
 /* horario del día: [apertura,cierre] en horas, o null si Gina no atiende. Gina lo cambia desde su panel. */
@@ -827,7 +830,7 @@ window.NUBE={ok:true,guardar:function(d){
   });
 }};
 onSnapshot(query(collection(db,"ocupadas"),where("fecha",">=",hoyISO())),function(s){
-  window.OCUP=s.docs.map(function(x){return x.data()});
+  window.OCUP=s.docs.map(function(x){var o=x.data();o.id=x.id;return o});if(window.pintarRes)window.pintarRes();
   if(window.refrescar)window.refrescar();
 },function(){});
 onSnapshot(collection(db,"bloqueos"),function(s){
@@ -887,11 +890,14 @@ function pintarCal(){
 $("pCal").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;pSel=b.dataset.f;pintarCal();pintarRes()});
 $("pPrev").onclick=function(){pMes=new Date(pMes.getFullYear(),pMes.getMonth()-1,1);pintarCal()};
 $("pSig").onclick=function(){pMes=new Date(pMes.getFullYear(),pMes.getMonth()+1,1);pintarCal()};
+window.pintarRes=pintarRes;
 function pintarRes(){
   pintarCal2();
   var l=reservas.filter(function(r){return r.fecha===pSel}).sort(function(a,b){return a.ini-b.ini});
   $("pDiaTit").textContent=fechaTxt(pSel)+(window.BLOQ[pSel]?" · bloqueado":(!window.horarioDia(pSel,"usme")?" · día de descanso":""));
   $("pBloqDia").textContent=window.BLOQ[pSel]?"Quitar el bloqueo de este día":"Bloquear este día";
+  var oids={};reservas.forEach(function(r){if(r.oid)oids[r.oid]=1});
+  $("pHoras").innerHTML=(window.OCUP||[]).filter(function(o){return o.fecha===pSel&&!oids[o.id]}).sort(function(a,b){return a.ini-b.ini}).map(function(o){return '<div class="p-res">🔒 Bloqueado: <b>'+hora(o.ini)+' – '+hora(o.fin)+'</b><br><button type="button" class="x" data-o="'+esc(o.id)+'">Quitar bloqueo</button></div>'}).join("");
   if(!l.length){$("pLista").innerHTML="<p>No hay citas este día.</p>";return}
   $("pLista").innerHTML=l.map(function(r){
     return '<div class="p-res"><b>'+hora(r.ini)+' – '+hora(r.ini+r.min)+'</b> · '+esc(r.nombre)+'<br>'+esc(r.servicios)+(r.peinados?'<br>Peinado: '+esc(r.peinados):'')+'<br>'+esc(r.lugar)+(r.personas>1?' · '+esc(r.personas)+' personas':'')+'<br>Total: $'+Number(r.total).toLocaleString("es-CO")+(r.tel?'<br>Cel: '+esc(r.tel):'')+'<br><button type="button" class="x" data-id="'+esc(r.id)+'">Cancelar cita</button></div>';
@@ -905,6 +911,14 @@ $("pLista").addEventListener("click",function(e){
   var w=writeBatch(db);w.delete(doc(db,"reservas",r.id));if(r.oid)w.delete(doc(db,"ocupadas",r.oid));
   w.commit().catch(function(){alert("No se pudo cancelar. Intenta otra vez.")});
 });
+$("hDesde").innerHTML=opts(8);$("hHasta").innerHTML=opts(10);
+$("pBloqHoras").onclick=function(){
+  var i=Number($("hDesde").value)*60,f=Number($("hHasta").value)*60;
+  if(i>=f){alert("La hora final debe ser después de la inicial.");return}
+  var w=writeBatch(db);w.set(doc(collection(db,"ocupadas")),{fecha:pSel,ini:i,fin:f});
+  w.commit().catch(function(){alert("No se pudo bloquear.")});
+};
+$("pHoras").addEventListener("click",function(e){var b=e.target.closest(".x");if(!b)return;var w=writeBatch(db);w.delete(doc(db,"ocupadas",b.dataset.o));w.commit()});
 $("pBloqDia").onclick=function(){
   var w=writeBatch(db);
   if(window.BLOQ[pSel])w.delete(doc(db,"bloqueos",pSel));else w.set(doc(db,"bloqueos",pSel),{fecha:pSel});
