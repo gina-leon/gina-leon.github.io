@@ -353,13 +353,14 @@ footer a{color:var(--fucsia);font-weight:700}
     <label>Hora disponible</label>
     <div class="horas" id="horas"></div>
     <div class="aviso" id="avisoHoras">Toca un día y aquí salen las horas disponibles.</div>
+    <p id="contWrap" class="hidden" style="text-align:center;margin:16px 0 0"><button type="button" class="btn" id="continuar">Continuar →</button></p>
   </section>
 
-  <section id="datos" class="card rev">
+  <section id="datos" class="card rev hidden">
     <h2><span class="num">3</span>Tus datos</h2>
     <label for="nombre">Tu nombre</label>
     <input id="nombre" autocomplete="name" placeholder="Ej: María Pérez">
-    <label for="tel">Otro número de contacto (opcional)</label>
+    <label for="tel">Tu celular</label>
     <input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej: 300 123 4567">
     <div class="ticket" id="resumen">
       <div class="fila"><span>Servicios</span><span id="rServ">—</span></div>
@@ -368,10 +369,10 @@ footer a{color:var(--fucsia);font-weight:700}
       <div class="fila tot"><span>Total</span><span id="rTot">$0</span></div>
       <div class="fila abono"><span>Abono para separar</span><span>$10.000</span></div>
     </div>
-    <p style="text-align:center;margin:20px 0 6px"><button class="btn" id="enviar" disabled>Reservar por WhatsApp</button></p>
-    <div class="loc-chips" style="justify-content:center"><span>💬 Gina te confirma por WhatsApp</span><span>💳 Efectivo, Nequi, DaviPlata, Llave</span><span>📍 Usme y domicilios</span></div>
-    <p class="aviso" style="margin-top:14px">Para separar tu cita se pide un abono de $10.000. Si cancelas o no llegas, el abono no se devuelve.</p>
-    <p class="sub" style="text-align:center" id="ayuda">Se abrirá WhatsApp con tu reserva lista para enviar a Gina.</p>
+    <p style="text-align:center;margin:20px 0 6px"><button class="btn" id="enviar" disabled>Reservar mi cita</button></p>
+    <div class="loc-chips" style="justify-content:center"><span>💬 Gina te confirma tu cita</span><span>💳 Efectivo, Nequi, DaviPlata, Llave</span><span>📍 Usme y domicilios</span></div>
+    <p class="aviso" style="margin-top:14px"><b>Importante:</b> tu cita solo queda agendada cuando pagas el abono de $10.000. Si no pagas el abono, Gina no te agenda la cita. Si luego cancelas o no llegas, el abono no se devuelve.</p>
+    <p class="sub" style="text-align:center" id="ayuda">Tu hora se aparta al instante. La cita se agenda cuando pagas el abono.</p>
   </section>
 
   <section class="card rev">
@@ -425,7 +426,7 @@ footer a{color:var(--fucsia);font-weight:700}
 <div class="ov hidden" id="listo"><div class="ov-box" role="dialog" aria-modal="true">
   <h2 id="lsTit">¡Cita reservada! 💖</h2>
   <p id="lsTxt"></p>
-  <p><small>El abono de $10.000 asegura tu hora y no se devuelve si cancelas o no llegas. Gina te dice cómo pagarlo.</small></p>
+  <p><b>Recuerda:</b> si no pagas el abono de $10.000, Gina no te agenda la cita. Escríbele para que te diga cómo pagarlo. Si luego cancelas o no llegas, el abono no se devuelve.</p>
   <a class="btn" id="lsWa" href="#" target="_blank" rel="noopener">Avisar a Gina por WhatsApp (opcional)</a>
   <button type="button" class="btn btn-2" id="lsCerrar">Cerrar</button>
 </div></div>
@@ -657,14 +658,29 @@ $("horas").addEventListener("click",function(e){
 function textoHora(m){var h=Math.floor(m/60),mm=m%60;return ((h+11)%12+1)+":"+pad(mm)+" "+(h<12?"am":"pm")}
 function textoFecha(f){return new Date(f+"T12:00:00").toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"})}
 
+var datosAbierto=false;
+function abrirDatos(){
+  var t=totales();
+  if(!t.nombres.length||!fecha||horaSel===null){return false}
+  if(modo==="dom"&&$("dir").value.trim().length<=3){alert("Escribe tu dirección o barrio para el domicilio.");$("dir").focus();return true}
+  datosAbierto=true;$("datos").classList.add("vis");actualizar();
+  setTimeout(function(){try{$("datos").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}catch(x){}},60);
+  return true;
+}
+$("continuar").addEventListener("click",abrirDatos);
+$("bBtn").addEventListener("click",function(e){if(abrirDatos())e.preventDefault()});
 function actualizar(){
   var t=totales();
   $("rServ").textContent=t.nombres.length?t.nombres.join(", "):"—";
   $("rDur").textContent=t.min?dur(t.min):"—";
   $("rCita").textContent=(fecha&&horaSel!==null)?textoFecha(fecha)+", "+textoHora(horaSel):"—";
   $("rTot").textContent=(t.desde?"desde ":"")+moneda(t.total);
-  var ok=t.nombres.length&&fecha&&horaSel!==null&&$("nombre").value.trim().length>1&&(modo==="casa"||$("dir").value.trim().length>3);
+  var ok=t.nombres.length&&fecha&&horaSel!==null&&$("nombre").value.trim().length>1&&$("tel").value.replace(/\D/g,"").length>=7&&(modo==="casa"||$("dir").value.trim().length>3);
   $("enviar").disabled=!ok;
+  var listoParaDatos=!!(t.nombres.length&&fecha&&horaSel!==null&&(modo==="casa"||$("dir").value.trim().length>3));
+  if(horaSel===null)datosAbierto=false;
+  $("contWrap").classList.toggle("hidden",datosAbierto||!(t.nombres.length&&fecha&&horaSel!==null));
+  $("datos").classList.toggle("hidden",!datosAbierto);
   /* barra fija */
   var n=t.nombres.length;
   $("barra").classList.toggle("on",n>0);
@@ -691,10 +707,10 @@ $("enviar").addEventListener("click",function(){
   var btn=$("enviar"),txt0=btn.textContent;btn.disabled=true;btn.textContent="Reservando…";
   var listo=function(guardada){
     guardarReserva({fecha:datos.fecha,ini:datos.ini,min:datos.min,nombre:datos.nombre});
-    $("lsTit").textContent=guardada?"¡Cita reservada! 💖":"Casi listo 💕";
-    $("lsTxt").textContent=guardada?(textoFecha(datos.fecha)+", "+textoHora(datos.ini)+". Tu hora ya quedó apartada y Gina la ve en su agenda."):"No pudimos guardar la cita automáticamente. Envíale el mensaje a Gina por WhatsApp para confirmarla.";
+    $("lsTit").textContent=guardada?"¡Reserva recibida! 💖":"Casi listo 💕";
+    $("lsTxt").textContent=guardada?(textoFecha(datos.fecha)+", "+textoHora(datos.ini)+". Tu hora está apartada. Para que Gina te agende la cita, paga el abono de $10.000."):"No pudimos guardar la cita automáticamente. Envíale el mensaje a Gina por WhatsApp para confirmarla.";
     $("lsWa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
-    $("lsWa").textContent=guardada?"Avisar a Gina por WhatsApp (opcional)":"Enviar la reserva por WhatsApp";
+    $("lsWa").textContent=guardada?"Escribir a Gina para pagar el abono":"Enviar la reserva por WhatsApp";
     $("listo").classList.remove("hidden");
     horaSel=null;btn.textContent=txt0;refrescar();
   };
