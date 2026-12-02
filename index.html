@@ -229,7 +229,7 @@ footer a{color:var(--fucsia);font-weight:700}
 .escena{--L:min(230px,56vw);position:relative;width:min(560px,100%);height:min(290px,76vw);margin:0 auto 4px;transition:transform .2s ease-out}
 .escena .logo{position:absolute;left:50%;top:50%;width:var(--L);margin:0;border-radius:calc(var(--L)*.16);box-shadow:0 24px 50px -16px rgba(200,24,95,.6),0 0 0 6px rgba(255,255,255,.75),0 0 60px 8px rgba(255,143,184,.45);transform:translate(-50%,-50%);z-index:1}
 .mano{position:absolute;top:calc(50% - var(--L)*.5);width:calc(var(--L)*.95);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%);mask-image:linear-gradient(90deg,transparent 0,#000 24%);z-index:2;pointer-events:none}
-.mano img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 70%,transparent 97%);mask-image:linear-gradient(180deg,#000 0,#000 70%,transparent 97%);transform-origin:0 62%;animation:mueve 4.8s ease-in-out 1.6s infinite;filter:drop-shadow(0 10px 10px rgba(200,24,95,.22))}
+.mano img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 88%,transparent 100%);transform-origin:0 62%;animation:mueve 4.8s ease-in-out 1.6s infinite;filter:drop-shadow(0 10px 10px rgba(200,24,95,.22))}
 .mano.izq{right:calc(50% + var(--L)/2 - var(--L)*.14);transform-origin:0 55%;animation:entraI 1.4s cubic-bezier(.2,.8,.2,1) both}
 .mano.der{left:calc(50% + var(--L)/2 - var(--L)*.14);transform:scaleX(-1);transform-origin:50% 55%;animation:entraD 1.4s cubic-bezier(.2,.8,.2,1) .15s both}
 @keyframes mueve{0%,100%{rotate:0deg;translate:0 0}30%{rotate:3.2deg;translate:3px -2px}60%{rotate:-1.6deg;translate:-2px 2px}}
