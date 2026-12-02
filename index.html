@@ -152,7 +152,9 @@ input:focus{border-color:var(--fucsia-vivo);box-shadow:0 0 0 4px rgba(224,48,122
 .horas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .hora{border:1.5px solid var(--linea);background:rgba(255,255,255,.85);border-radius:14px;padding:11px 0;font:700 .92rem "DM Sans",sans-serif;color:var(--vino);cursor:pointer;transition:all .15s}
 .hora:hover:not([disabled]){border-color:var(--fucsia-vivo)}
-.hora.on{background:var(--vino);color:#fff;border-color:var(--vino)}
+.hora.on{background:linear-gradient(160deg,var(--fucsia),#d42a78);color:#fff;border-color:transparent;box-shadow:0 10px 18px -10px rgba(200,24,95,.7);transform:scale(1.04)}
+.hgrupo{grid-column:1/-1;font:700 .8rem "DM Sans",sans-serif;color:var(--gris);margin:8px 0 0;letter-spacing:.02em}.hgrupo:first-child{margin-top:0}
+.hora{padding:13px 0;font-size:.95rem}
 .hora[disabled]{opacity:.35;cursor:not-allowed;text-decoration:line-through}
 .aviso{font-size:.85rem;color:var(--gris);margin-top:12px}
 
@@ -514,9 +516,12 @@ function pintarHoras(){
   var hz=HORARIO[modo==="casa"?"usme":zona],apertura=hz[0]*60,cierre=hz[1]*60;
   var hoy=new Date(),esHoy=fecha===fechaISO(hoy),ahoraMin=hoy.getHours()*60+hoy.getMinutes()+60;
   var ocupado=rangoOcupado(fecha),hay=0;
+  var grupo="";
   for(var ini=apertura;ini+t.min<=cierre;ini+=30){
     var fin=ini+t.min;
     var libre=!(esHoy&&ini<ahoraMin)&&!ocupado.some(function(r){return ini<r[1]&&fin>r[0]});
+    var g=ini<720?"🌅 Mañana":ini<1080?"☀️ Tarde":"🌙 Noche";
+    if(g!==grupo){grupo=g;var tt=document.createElement("div");tt.className="hgrupo";tt.textContent=g;box.appendChild(tt)}
     var b=document.createElement("button");
     b.type="button";b.className="hora"+(horaSel===ini?" on":"");b.textContent=textoHora(ini);b.dataset.m=ini;
     if(!libre)b.disabled=true;else hay++;
