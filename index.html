@@ -265,6 +265,20 @@ footer a{color:var(--fucsia);font-weight:700}
 .p-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .p-top button{border:0;background:var(--lila);color:var(--vino);font:700 .85rem "DM Sans",sans-serif;padding:8px 14px;border-radius:12px;cursor:pointer}
 .p-err{color:#b00020;font-weight:700;min-height:1.2em}
+.pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.pcal .w{font-size:.75rem;color:var(--gris);text-align:center;font-weight:700}
+.pcal button{border:0;border-radius:12px;padding:6px 0;background:#fff;font:700 .9rem "DM Sans",sans-serif;color:var(--tinta);min-height:48px;cursor:pointer}
+.pcal button.on{background:var(--fucsia);color:#fff}
+.pcal button.hoy{outline:2px solid var(--rosa)}
+.pcal button.off{background:var(--lila);color:var(--gris)}
+.pcal button small{display:block;font-size:.68rem;font-weight:800;color:var(--fucsia-vivo)}
+.pcal button.on small{color:#fff}
+.pcal-top{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.pcal-top button{border:0;background:var(--lila);color:var(--vino);font:700 1.1rem "DM Sans",sans-serif;width:42px;height:38px;border-radius:12px;cursor:pointer}
+.p-hor{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;margin:6px 0}
+.p-hor label{font-weight:700;display:flex;gap:6px;align-items:center;margin:0}
+.p-hor select{font:1rem "DM Sans",sans-serif;padding:10px;border-radius:12px;border:2px solid var(--rosa-claro);background:#fff;min-width:0}
+.p-hor .cerr{grid-column:2/4;color:var(--gris)}
 .fp{margin-top:6px;font-size:.8rem}.fp a{color:var(--gris)}
 </style>
 </head>
@@ -442,12 +456,17 @@ footer a{color:var(--fucsia);font-weight:700}
   </div>
   <div id="pApp" class="hidden">
     <div id="pAviso"></div>
-    <div class="p-top"><h3 style="margin:0">Próximas citas</h3><button type="button" id="pSalir">Cerrar sesión</button></div>
+    <div class="p-top"><h3 style="margin:0">Mi calendario</h3><button type="button" id="pSalir">Cerrar sesión</button></div>
+    <div class="pcal-top"><button type="button" id="pPrev" aria-label="Mes anterior">‹</button><b id="pMesTit"></b><button type="button" id="pSig" aria-label="Mes siguiente">›</button></div>
+    <div class="pcal" id="pCal"></div>
+    <div class="p-dia" id="pDiaTit"></div>
     <div id="pLista"></div>
-    <h3>Bloquear un día (no atiendo)</h3>
-    <input id="pFecha" type="date">
-    <button type="button" class="btn" id="pBloq">Bloquear ese día</button>
-    <div id="pBloqs"></div>
+    <button type="button" class="btn btn-2" id="pBloqDia">Bloquear este día</button>
+    <h3>Mi horario de la semana</h3>
+    <p style="margin:0 0 6px">Elige qué días atiendes y de qué hora a qué hora. Las clientas solo ven esas horas.</p>
+    <div id="pHor"></div>
+    <button type="button" class="btn" id="pGuardarHor">Guardar mi horario</button>
+    <div class="p-err" id="pHorMsg" style="color:var(--fucsia)"></div>
     <button type="button" class="btn btn-2" id="pNotif">Activar avisos de nuevas citas</button>
   </div>
 </div></div>
@@ -465,6 +484,14 @@ var REFS = [{n:"Ondas con corona",u:"img/trabajo3.jpg"},{n:"Recogido con broche"
 var refSel = {}; // vacío = se oculta la galería
 var DIAS_ADELANTE = 30;
 var HORARIO = { usme:[6,19], fuera:[9,18] };
+window.CFG=null;
+/* horario del día: [apertura,cierre] en horas, o null si Gina no atiende. Gina lo cambia desde su panel. */
+function horarioDia(f,zk){
+  var w=new Date(f+"T12:00:00").getDay(),d=window.CFG&&window.CFG.dias&&window.CFG.dias[w],b;
+  if(d){if(!d.a)return null;b=[Number(d.i),Number(d.f)]}else{if(w===0)return null;b=HORARIO.usme}
+  if(zk==="fuera"){b=[Math.max(b[0],HORARIO.fuera[0]),Math.min(b[1],HORARIO.fuera[1])];if(b[0]>=b[1])return null}
+  return b;
+}
 // UBICACIÓN DE LA CASA: pon la dirección y/o el enlace de Google Maps (vacío = botón para pedirla por WhatsApp)
 var DIRECCION = "";   // Ej: "Usme, Bogotá · Barrio ..."
 var MAPS = "https://www.google.com/maps/search/?api=1&query=4.524796,-74.122021";        // Ej: "https://maps.app.goo.gl/xxxx"
@@ -613,8 +640,8 @@ function pintarDias(){
   var n=new Date(mesVer.getFullYear(),mesVer.getMonth()+1,0).getDate();
   for(var d=1;d<=n;d++){
     var dt=new Date(mesVer.getFullYear(),mesVer.getMonth(),d),f=fechaISO(dt);
-    var dom=dt.getDay()===0,off=dt<hoy||dt>tope||dom||!!window.BLOQ[f];
-    h+='<button type="button" class="dia'+(f===fecha?' on':'')+(dt.getTime()===hoy.getTime()?' hoy':'')+'" data-f="'+f+'"'+(off?' disabled':'')+(dom?' title="Domingo: descanso"':'')+'><b>'+d+'</b></button>';
+    var dom=!horarioDia(f,modo==="casa"?"usme":zona),off=dt<hoy||dt>tope||dom||!!window.BLOQ[f];
+    h+='<button type="button" class="dia'+(f===fecha?' on':'')+(dt.getTime()===hoy.getTime()?' hoy':'')+'" data-f="'+f+'"'+(off?' disabled':'')+(dom?' title="Día de descanso"':'')+'><b>'+d+'</b></button>';
   }
   $("dias").innerHTML=h+'</div>';
 }
@@ -633,7 +660,7 @@ function pintarHoras(){
   box.innerHTML="";
   if(!fecha){ $("avisoHoras").textContent="Toca un día y aquí salen las horas disponibles."; return; }
   var sinServ=!t.min;if(sinServ)t.min=60;
-  var hz=HORARIO[modo==="casa"?"usme":zona],apertura=hz[0]*60,cierre=hz[1]*60;
+  var hz=horarioDia(fecha,modo==="casa"?"usme":zona);if(!hz){$("avisoHoras").textContent="Gina no atiende ese día. Elige otro día.";return}var apertura=hz[0]*60,cierre=hz[1]*60;
   var hoy=new Date(),esHoy=fecha===fechaISO(hoy),ahoraMin=hoy.getHours()*60+hoy.getMinutes()+60;
   var ocupado=rangoOcupado(fecha),hay=0;
   var grupo="";
@@ -803,9 +830,11 @@ onSnapshot(query(collection(db,"ocupadas"),where("fecha",">=",hoyISO())),functio
   if(window.refrescar)window.refrescar();
 },function(){});
 onSnapshot(collection(db,"bloqueos"),function(s){
-  var o={};s.forEach(function(x){o[x.id]=true});window.BLOQ=o;
+  var o={};window.CFG=null;
+  s.forEach(function(x){if(x.id==="horario")window.CFG=x.data();else o[x.id]=true});
+  window.BLOQ=o;
   if(window.refrescar)window.refrescar();
-  pintarBloqs();
+  pintarCal();pintarRes();pintarHor();
 },function(){});
 
 /* ---- panel de Gina ---- */
@@ -824,11 +853,11 @@ onAuthStateChanged(auth,function(u){
   $("pLogin").classList.toggle("hidden",!!u);$("pApp").classList.toggle("hidden",!u);
   if(unsubRes){unsubRes();unsubRes=null}
   if(u){
-    primera=true;
+    primera=true;pintarHor();
     unsubRes=onSnapshot(collection(db,"reservas"),function(s){
       reservas=s.docs.map(function(x){var r=x.data();r.id=x.id;return r});
       if(!primera){s.docChanges().forEach(function(c){if(c.type==="added")avisar(c.doc.data())})}
-      primera=false;pintarRes();
+      primera=false;pintarRes();pintarHor();
     },function(){});
   }
 });
@@ -839,16 +868,35 @@ function avisar(r){
   try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
 }
 $("pNotif").onclick=function(){try{Notification.requestPermission().then(function(p){$("pNotif").textContent=p==="granted"?"Avisos activados ✓":"Avisos no permitidos"})}catch(e){$("pNotif").textContent="Este celular no permite avisos"}};
-function pintarRes(){
-  var hoy=hoyISO(),l=reservas.filter(function(r){return r.fecha>=hoy}).sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.ini-b.ini});
-  if(!l.length){$("pLista").innerHTML="<p>Todavía no hay citas próximas.</p>";return}
-  var h="",dia="";
-  l.forEach(function(r){
-    if(r.fecha!==dia){dia=r.fecha;h+='<div class="p-dia">'+esc(fechaTxt(r.fecha))+'</div>'}
-    h+='<div class="p-res"><b>'+hora(r.ini)+' – '+hora(r.ini+r.min)+'</b> · '+esc(r.nombre)+'<br>'+esc(r.servicios)+(r.peinados?'<br>Peinado: '+esc(r.peinados):'')+'<br>'+esc(r.lugar)+(r.personas>1?' · '+esc(r.personas)+' personas':'')+'<br>Total: $'+Number(r.total).toLocaleString("es-CO")+(r.tel?'<br>Cel: '+esc(r.tel):'')+'<br><button type="button" class="x" data-id="'+esc(r.id)+'">Cancelar cita</button></div>';
-  });
-  $("pLista").innerHTML=h;
+var pMes=new Date(),pSel=hoyISO();pMes=new Date(pMes.getFullYear(),pMes.getMonth(),1);
+var fISO=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function pintarCal(){
+  $("pMesTit").textContent=pMes.toLocaleDateString("es-CO",{month:"long",year:"numeric"});
+  var h="";["L","M","M","J","V","S","D"].forEach(function(x){h+='<span class="w">'+x+'</span>'});
+  var pri=(pMes.getDay()+6)%7;for(var k=0;k<pri;k++)h+='<span></span>';
+  var n=new Date(pMes.getFullYear(),pMes.getMonth()+1,0).getDate(),hoy=hoyISO();
+  for(var d=1;d<=n;d++){
+    var f=fISO(new Date(pMes.getFullYear(),pMes.getMonth(),d));
+    var c=reservas.filter(function(r){return r.fecha===f}).length;
+    var off=!window.horarioDia(f,"usme")||window.BLOQ[f];
+    h+='<button type="button" data-f="'+f+'" class="'+(f===pSel?'on ':'')+(f===hoy?'hoy ':'')+(off?'off':'')+'">'+d+(c?'<small>'+c+(c===1?' cita':' citas')+'</small>':'')+'</button>';
+  }
+  $("pCal").innerHTML=h;
 }
+$("pCal").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;pSel=b.dataset.f;pintarCal();pintarRes()});
+$("pPrev").onclick=function(){pMes=new Date(pMes.getFullYear(),pMes.getMonth()-1,1);pintarCal()};
+$("pSig").onclick=function(){pMes=new Date(pMes.getFullYear(),pMes.getMonth()+1,1);pintarCal()};
+function pintarRes(){
+  pintarCal2();
+  var l=reservas.filter(function(r){return r.fecha===pSel}).sort(function(a,b){return a.ini-b.ini});
+  $("pDiaTit").textContent=fechaTxt(pSel)+(window.BLOQ[pSel]?" · bloqueado":(!window.horarioDia(pSel,"usme")?" · día de descanso":""));
+  $("pBloqDia").textContent=window.BLOQ[pSel]?"Quitar el bloqueo de este día":"Bloquear este día";
+  if(!l.length){$("pLista").innerHTML="<p>No hay citas este día.</p>";return}
+  $("pLista").innerHTML=l.map(function(r){
+    return '<div class="p-res"><b>'+hora(r.ini)+' – '+hora(r.ini+r.min)+'</b> · '+esc(r.nombre)+'<br>'+esc(r.servicios)+(r.peinados?'<br>Peinado: '+esc(r.peinados):'')+'<br>'+esc(r.lugar)+(r.personas>1?' · '+esc(r.personas)+' personas':'')+'<br>Total: $'+Number(r.total).toLocaleString("es-CO")+(r.tel?'<br>Cel: '+esc(r.tel):'')+'<br><button type="button" class="x" data-id="'+esc(r.id)+'">Cancelar cita</button></div>';
+  }).join("");
+}
+function pintarCal2(){pintarCal()}
 $("pLista").addEventListener("click",function(e){
   var b=e.target.closest(".x");if(!b)return;
   var r=reservas.filter(function(x){return x.id===b.dataset.id})[0];if(!r)return;
@@ -856,18 +904,36 @@ $("pLista").addEventListener("click",function(e){
   var w=writeBatch(db);w.delete(doc(db,"reservas",r.id));if(r.oid)w.delete(doc(db,"ocupadas",r.oid));
   w.commit().catch(function(){alert("No se pudo cancelar. Intenta otra vez.")});
 });
-function pintarBloqs(){
-  var l=Object.keys(window.BLOQ||{}).filter(function(f){return f>=hoyISO()}).sort();
-  $("pBloqs").innerHTML=l.map(function(f){return '<div class="p-res">'+esc(fechaTxt(f))+' <button type="button" class="x" data-f="'+esc(f)+'">Quitar bloqueo</button></div>'}).join("");
-}
-$("pBloq").onclick=function(){
-  var f=$("pFecha").value;if(!f)return;
-  var w=writeBatch(db);w.set(doc(db,"bloqueos",f),{fecha:f});w.commit().then(function(){$("pFecha").value=""}).catch(function(){alert("No se pudo bloquear.")});
+$("pBloqDia").onclick=function(){
+  var w=writeBatch(db);
+  if(window.BLOQ[pSel])w.delete(doc(db,"bloqueos",pSel));else w.set(doc(db,"bloqueos",pSel),{fecha:pSel});
+  w.commit().catch(function(){alert("No se pudo cambiar el día.")});
 };
-$("pBloqs").addEventListener("click",function(e){
-  var b=e.target.closest(".x");if(!b)return;
-  var w=writeBatch(db);w.delete(doc(db,"bloqueos",b.dataset.f));w.commit();
-});
+/* horario de la semana */
+var DIAS_N=[["Lun",1],["Mar",2],["Mié",3],["Jue",4],["Vie",5],["Sáb",6],["Dom",0]];
+function opts(sel){var h="";for(var m=10;m<=44;m++){var v=m/2;var hh=Math.floor(v),mm=(v%1)?"30":"00";h+='<option value="'+v+'"'+(v===sel?' selected':'')+'>'+((hh+11)%12+1)+':'+mm+' '+(hh<12?'am':'pm')+'</option>'}return h}
+var horPintado=false;
+function pintarHor(){
+  if(horPintado&&document.activeElement&&$("pHor").contains(document.activeElement))return;
+  var h="";
+  DIAS_N.forEach(function(d){
+    var c=window.CFG&&window.CFG.dias&&window.CFG.dias[d[1]];
+    var a=c?!!c.a:d[1]!==0,i=c?Number(c.i):6,f=c?Number(c.f):19;
+    h+='<div class="p-hor" data-w="'+d[1]+'"><label><input type="checkbox" class="ha"'+(a?' checked':'')+' style="width:auto;margin:0"> '+d[0]+'</label><select class="hi">'+opts(i)+'</select><select class="hf">'+opts(f)+'</select></div>';
+  });
+  $("pHor").innerHTML=h;horPintado=true;
+}
+$("pGuardarHor").onclick=function(){
+  var dias={},bad=false;
+  [].forEach.call($("pHor").querySelectorAll(".p-hor"),function(r){
+    var a=r.querySelector(".ha").checked,i=Number(r.querySelector(".hi").value),f=Number(r.querySelector(".hf").value);
+    if(a&&i>=f)bad=true;
+    dias[r.dataset.w]={a:a?1:0,i:i,f:f};
+  });
+  if(bad){$("pHorMsg").textContent="La hora de salida debe ser después de la de entrada.";return}
+  var w=writeBatch(db);w.set(doc(db,"bloqueos","horario"),{dias:dias});
+  w.commit().then(function(){$("pHorMsg").textContent="Horario guardado ✓";setTimeout(function(){$("pHorMsg").textContent=""},3000);horPintado=false;pintarHor()}).catch(function(){$("pHorMsg").textContent="No se pudo guardar. Intenta otra vez."});
+};
 </script>
 </body>
 </html>
