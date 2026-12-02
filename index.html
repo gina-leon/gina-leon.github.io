@@ -194,6 +194,7 @@ footer a{color:var(--fucsia);font-weight:700}
 
 
 #pelo{display:none!important}
+@media (max-width:700px){.card,.marq,.live{backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}.mano img{filter:none}}
 .wa-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;width:58px;height:58px;border-radius:50%;background:#128c4a;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(18,140,74,.6),0 0 0 4px rgba(255,255,255,.7);transition:bottom .35s cubic-bezier(.2,.9,.3,1),transform .2s}
 .wa-fab:active{transform:scale(.92)}.wa-fab svg{width:30px;height:30px;fill:#fff}
 .barra.on ~ .wa-fab{bottom:calc(92px + env(safe-area-inset-bottom))}
@@ -236,7 +237,7 @@ footer a{color:var(--fucsia);font-weight:700}
   <section class="card rev">
     <h2>Todo en un solo lugar</h2>
     <div class="bento" style="margin-top:12px">
-      <div class="bt foto"><img src="img/trabajo3.jpg" alt="" onerror="this.remove()"><span>✦ Mis trabajos</span></div>
+      <div class="bt foto"><img src="img/trabajo3.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span>✦ Mis trabajos</span></div>
       <div class="bt spot"><div class="em">💗</div><b>1 a 1</b>Atención solo para ti</div>
       <div class="bt spot"><div class="em">💅</div><b>16</b>servicios</div>
       <div class="bt ancho spot"><div class="em">🏠</div><b>Casa o domicilio</b>Tú eliges dónde</div>
@@ -540,7 +541,7 @@ $("enviar").addEventListener("click",function(){
 function galeria(){
   if(!FOTOS.length)return;
   $("galeria").classList.remove("hidden");
-  $("fotos").innerHTML=FOTOS.map(function(u){return '<button type="button" data-u="'+u+'" aria-label="Ver foto"><img src="'+u+'" alt="Trabajo de Gina Leon" loading="lazy"></button>'}).join("");
+  $("fotos").innerHTML=FOTOS.map(function(u){return '<button type="button" data-u="'+u+'" aria-label="Ver foto"><img loading="lazy" decoding="async" src="'+u+'" alt="Trabajo de Gina Leon" loading="lazy"></button>'}).join("");
 }
 $("fotos").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;$("lbImg").src=b.dataset.u;$("lb").classList.add("on")});
 $("lb").addEventListener("click",function(){$("lb").classList.remove("on")});
