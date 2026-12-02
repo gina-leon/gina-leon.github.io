@@ -287,7 +287,7 @@ footer a{color:var(--fucsia);font-weight:700}
     <h2><span class="num">3</span>Tus datos</h2>
     <label for="nombre">Tu nombre</label>
     <input id="nombre" autocomplete="name" placeholder="Ej: María Pérez">
-    <label for="tel">Tu WhatsApp</label>
+    <label for="tel">Otro número de contacto (opcional)</label>
     <input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej: 300 123 4567">
     <div class="ticket" id="resumen">
       <div class="fila"><span>Servicios</span><span id="rServ">—</span></div>
@@ -296,8 +296,9 @@ footer a{color:var(--fucsia);font-weight:700}
       <div class="fila tot"><span>Total</span><span id="rTot">$0</span></div>
       <div class="fila abono"><span>Abono para separar</span><span>$20.000</span></div>
     </div>
-    <p class="aviso">Para confirmar tu cita se hace un abono de $20.000. Si cancelas o no llegas, el abono no se devuelve.</p>
     <p style="text-align:center;margin:20px 0 6px"><button class="btn" id="enviar" disabled>Reservar por WhatsApp</button></p>
+    <div class="loc-chips" style="justify-content:center"><span>💬 Gina te confirma por WhatsApp</span><span>💳 Efectivo, Nequi, DaviPlata, Llave</span><span>📍 Usme y domicilios</span></div>
+    <p class="aviso" style="margin-top:14px">Para separar tu cita se pide un abono de $20.000. Si cancelas o no llegas, el abono no se devuelve.</p>
     <p class="sub" style="text-align:center" id="ayuda">Se abrirá WhatsApp con tu reserva lista para enviar a Gina.</p>
   </section>
 
@@ -383,7 +384,7 @@ var SERVICIOS = [
 /* =========================== */
 
 var $ = function(id){return document.getElementById(id)};
-var sel = {}, horaSel = null, fecha = "", zona = "usme", modo = "casa", personas = 1, filtro = "Todo";
+var sel = {}, horaSel = null, fecha = "", zona = "usme", modo = "casa", personas = 1, filtro = "Uñas";
 var moneda = function(n){return "$"+n.toLocaleString("es-CO")};
 var dur = function(m){var h=Math.floor(m/60),r=m%60;return (h?h+" h":"")+(h&&r?" ":"")+(r?r+" min":"")||"—"};
 var pad = function(n){return (n<10?"0":"")+n};
@@ -464,14 +465,18 @@ $("mas").addEventListener("click",function(){setPers(personas+1)});
 /* días como tarjetas deslizables */
 function pintarDias(){
   var hoy=new Date(),html="";
-  for(var i=0;i<=DIAS_ADELANTE;i++){
+  var tope=masFechas?DIAS_ADELANTE:6;
+  for(var i=0;i<=tope;i++){
     var d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i);
     var f=fechaISO(d);
     html+='<button type="button" class="dia'+(f===fecha?' on':'')+'" data-f="'+f+'"><span>'+(i===0?"Hoy":d.toLocaleDateString("es-CO",{weekday:"short"}).replace(".",""))+'</span><b>'+d.getDate()+'</b><i>'+d.toLocaleDateString("es-CO",{month:"short"}).replace(".","")+'</i></button>';
   }
+  if(!masFechas)html+='<button type="button" class="dia" id="masF"><span>Más</span><b>+</b><i>fechas</i></button>';
   $("dias").innerHTML=html;
 }
+var masFechas=false;
 $("dias").addEventListener("click",function(e){
+  if(e.target.closest("#masF")){masFechas=true;pintarDias();return}
   var b=e.target.closest(".dia");if(!b)return;
   fecha=b.dataset.f;horaSel=null;
   Array.prototype.forEach.call($("dias").children,function(x){x.classList.toggle("on",x===b)});
@@ -510,7 +515,7 @@ function actualizar(){
   $("rDur").textContent=t.min?dur(t.min):"—";
   $("rCita").textContent=(fecha&&horaSel!==null)?textoFecha(fecha)+", "+textoHora(horaSel):"—";
   $("rTot").textContent=(t.desde?"desde ":"")+moneda(t.total);
-  var ok=t.nombres.length&&fecha&&horaSel!==null&&$("nombre").value.trim().length>1&&$("tel").value.replace(/\D/g,"").length>=7&&(modo==="casa"||$("dir").value.trim().length>3);
+  var ok=t.nombres.length&&fecha&&horaSel!==null&&$("nombre").value.trim().length>1&&(modo==="casa"||$("dir").value.trim().length>3);
   $("enviar").disabled=!ok;
   /* barra fija */
   var n=t.nombres.length;
@@ -530,7 +535,7 @@ $("enviar").addEventListener("click",function(){
     "Lugar: "+lugar+"\n"+
     "Total: "+(t.desde?"desde ":"")+moneda(t.total)+"\n"+
     "Nombre: "+$("nombre").value.trim()+"\n"+
-    "Mi WhatsApp: "+$("tel").value.trim()+"\n\n"+
+    ($("tel").value.trim()?"Otro número: "+$("tel").value.trim()+"\n":"")+"\n"+
     "Entiendo que el abono es de "+moneda(ABONO)+" y no se devuelve si cancelo o no llego.";
   guardarReserva({fecha:fecha,ini:horaSel,min:t.min,nombre:$("nombre").value.trim()});
   window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
