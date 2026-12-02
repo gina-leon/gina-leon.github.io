@@ -38,6 +38,16 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",sans-serif;letter-spacing:-.02em;line-height:1.05}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .hidden{display:none!important}
+.info-fila{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 16px;max-width:420px}
+.info-fila span,.info-fila a{background:var(--vidrio);border:1px solid var(--linea);border-radius:99px;padding:6px 12px;font-size:.8rem;font-weight:700;color:var(--vino);text-decoration:none}
+.estrella{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;border:2px solid var(--rosa)}
+.est-tag{grid-column:1/-1;font-size:.78rem;font-weight:800;color:var(--fucsia);letter-spacing:.04em;text-transform:uppercase}
+.est-nom{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.2rem;color:var(--tinta)}
+.est-det{color:var(--gris);font-size:.9rem;margin-top:2px}
+.res-lista{display:grid;gap:12px;margin-top:12px}
+.res{display:flex;gap:12px;align-items:flex-start}
+.res .av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--rosa-claro);color:var(--fucsia);display:grid;place-items:center;font-weight:800}
+.res p{margin:2px 0 0;color:var(--gris);font-size:.92rem}
 
 /* ===== progreso fijo arriba ===== */
 .prog{position:fixed;top:0;left:0;right:0;z-index:30;height:4px;background:transparent}
@@ -240,6 +250,7 @@ footer a{color:var(--fucsia);font-weight:700}
     <span class="live"><i></i>Agenda abierta</span>
     <h1>Gina <em>León</em></h1>
     <p class="lema">Uñas y cabello con estilo. Reserva tu cita en un minuto.</p>
+    <div class="info-fila"><span>🕕 6 am – 7 pm</span><span>📍 Usme, Bogotá</span><a href="https://www.instagram.com/ginaleon100698" target="_blank" rel="noopener">📸 @ginaleon100698</a></div>
     <a class="btn" href="#reservar">Reservar mi cita</a>
     <span class="pista">Desliza<b>↓</b></span>
   </div>
@@ -248,6 +259,20 @@ footer a{color:var(--fucsia);font-weight:700}
 <div class="marq" aria-hidden="true"><div>✦ Uñas Polygel ✦ Semipermanente ✦ Pedicure ✦ Keratina ✦ Tinte ✦ Corte ✦ Peinado ✦ Maquillaje ✦ Uñas Polygel ✦ Semipermanente ✦ Pedicure ✦ Keratina ✦ Tinte ✦ Corte ✦ Peinado ✦ Maquillaje </div></div>
 
 <main class="wrap">
+
+  <section class="card rev estrella" id="estrella">
+    <span class="est-tag">✦ Servicio estrella</span>
+    <div class="est-cuerpo">
+      <div class="est-nom" id="estNom"></div>
+      <div class="est-det" id="estDet"></div>
+    </div>
+    <button type="button" class="btn" id="estBtn">Reservar este</button>
+  </section>
+
+  <section class="card rev hidden" id="resenas">
+    <h2>Lo que dicen mis clientas</h2>
+    <div class="res-lista" id="resLista"></div>
+  </section>
 
   <section class="card rev">
     <h2>Todo en un solo lugar</h2>
@@ -408,6 +433,30 @@ var reduce = window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").ma
 
 function leerReservas(){try{return JSON.parse(localStorage.getItem("gina_reservas")||"[]")}catch(e){return []}}
 function guardarReserva(r){try{var l=leerReservas();l.push(r);localStorage.setItem("gina_reservas",JSON.stringify(l))}catch(e){}}
+
+/* servicio estrella (índice en SERVICIOS) */
+var ESTRELLA = 1;
+/* Reseñas REALES: agregar aquí cuando Gina las tenga, ej: {n:"María", t:"Quedaron hermosas"}. Vacío = la sección no se muestra. */
+var RESENAS = [];
+function pintarEstrella(){
+  var s=SERVICIOS[ESTRELLA];
+  $("estNom").textContent=s.n;
+  $("estDet").textContent=dur(s.d)+" · "+moneda(s.p);
+}
+$("estBtn").addEventListener("click",function(){
+  sel[ESTRELLA]=true;filtro=SERVICIOS[ESTRELLA].g;horaSel=null;
+  pintarChips();pintarServicios();pintarHoras();actualizar();
+  var c=$("cuando");if(c)c.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+});
+function pintarResenas(){
+  if(!RESENAS.length)return;
+  $("resLista").innerHTML=RESENAS.map(function(r){
+    var ini=(r.n||"?").trim().charAt(0).toUpperCase();
+    return '<div class="res"><span class="av">'+ini+'</span><div><b>'+r.n+'</b><p>'+r.t+'</p></div></div>';
+  }).join("");
+  $("resenas").classList.remove("hidden");
+}
+pintarEstrella();pintarResenas();
 
 /* chips de categorías */
 function pintarChips(){
