@@ -472,7 +472,7 @@ background-size:190px 190px;animation:brillo 4s ease-in-out infinite alternate}
   <div class="p-top"><h1>Panel de Gina</h1><button type="button" id="pCerrar">Salir a la página</button></div>
   <div id="pLogin">
     <p>Entra con tu número de celular y tu clave.</p>
-    <input id="pMail" type="text" inputmode="text" autocomplete="username" placeholder="Celular (o correo)">
+    <input id="pMail" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="Celular (o correo)">
     <input id="pClave" type="password" autocomplete="current-password" placeholder="Clave">
     <div class="p-err" id="pErr"></div>
     <button type="button" class="btn" id="pEntrar">Entrar</button>
@@ -875,7 +875,7 @@ window.addEventListener("hashchange",revisarHash);revisarHash();
 $("pCerrar").onclick=cerrarPanel;
 $("pEntrar").onclick=function(){
   $("pErr").textContent="";
-  signInWithEmailAndPassword(auth,(function(v){v=v.trim();return v.indexOf("@")<0?v.replace(/\D/g,"")+"@gina-leon.app":v})($("pMail").value),$("pClave").value).catch(function(){$("pErr").textContent="Correo o clave incorrectos."});
+  signInWithEmailAndPassword(auth,(function(v){v=v.trim();return v.indexOf("@")<0?v.replace(/\D/g,"")+"@gina-leon.app":v.toLowerCase()})($("pMail").value),$("pClave").value).catch(function(){$("pErr").textContent="Correo o clave incorrectos."});
 };
 $("pSalir").onclick=function(){signOut(auth)};
 onAuthStateChanged(auth,function(u){
