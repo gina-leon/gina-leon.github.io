@@ -849,7 +849,9 @@ window.NUBE={ok:true,guardar:function(d){
     var b=writeBatch(db);
     b.set(oref,{fecha:d.fecha,ini:d.ini,fin:d.ini+d.min});
     b.set(rref,{nombre:d.nombre,tel:d.tel||"",servicios:d.servicios,peinados:d.peinados||"",personas:d.personas,lugar:d.lugar,total:d.total,fecha:d.fecha,ini:d.ini,min:d.min,oid:oref.id,creado:Date.now()});
-    return b.commit();
+    return b.commit().then(function(){
+      try{fetch("https://formsubmit.co/ajax/ginaleon199810@icloud.com",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:"Nueva cita: "+d.nombre,_template:"table",_captcha:"false",Clienta:d.nombre,Celular:d.tel||"(no dejó)",Dia:fechaTxt(d.fecha),Hora:hora(d.ini)+" - "+hora(d.ini+d.min),Servicios:d.servicios,Peinados:d.peinados||"-",Lugar:d.lugar,Personas:d.personas,Total:"$"+Number(d.total).toLocaleString("es-CO")})}).catch(function(){})}catch(e){}
+    });
   });
 }};
 onSnapshot(query(collection(db,"ocupadas"),where("fecha",">=",hoyISO())),function(s){
